@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-session-check"
+version = "0.1.0"
+description = "Verify MCP tool calls in fresh and resumed Codex CLI sessions."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+]
+
+[project.scripts]
+mcp-session-check = "mcp_session_check.cli:main"
+
+[project.urls]
+Repository = "https://github.com/segadamyan/mcp-session-check"
+Issues = "https://github.com/segadamyan/mcp-session-check/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
