@@ -1,63 +1,53 @@
 # MCP Session Check
 
-Check whether a fresh Codex session and its resumed session can both call the same MCP tool. The CLI reports configuration, initialization, tool discovery, and a fixture invocation whose nonce matches the one issued for that turn.
+**Did Codex call the tool after resume?** Check whether the installed Codex CLI can call a disposable Model Context Protocol (MCP) fixture before and after resuming a session. The fixture records the call independently of the model's reply.
 
-## Try the offline demo
+[Try the browser demo](https://segadamyan.github.io/mcp-session-check/) · [Get v0.1.0](https://github.com/segadamyan/mcp-session-check/releases/tag/v0.1.0) · [Report a result](https://github.com/segadamyan/mcp-session-check/issues/new?template=session-result.yml)
 
-Run the demo directly from GitHub with `uv`.
+| Recorded scenario | Fresh session | Resumed session | Result |
+| --- | --- | --- | --- |
+| [Both calls recorded](docs/evidence/verified.json) | Observed | Observed | Passed |
+| [Resumed call unobserved](docs/evidence/unobserved.json) | Observed | Unobserved | Incomplete |
 
-```bash
-uvx --from git+https://github.com/segadamyan/mcp-session-check mcp-session-check demo
-```
+These reports came from the native Codex CLI on macOS with a synthetic model on loopback. In the second case, the resumed turn completed and the model claimed it called the tool. The fixture recorded no matching call. [Reproduction test](tests/test_native_codex.py)
 
-The demo shows a scripted fresh-session success and a resumed session with an unobserved call. It runs locally without Codex or an API key. From a checkout, use Python 3.11 or later.
-
-```bash
-python -m pip install .
-mcp-session-check demo --format json
-```
-
-## Check the Codex CLI
-
-On macOS or Linux, install the Codex CLI and set `CODEX_API_KEY` in your environment. The check falls back to `OPENAI_API_KEY` if `CODEX_API_KEY` is unset.
+## Run the offline demo
 
 ```bash
-mcp-session-check check --format json
+uvx --from git+https://github.com/segadamyan/mcp-session-check@v0.1.0 mcp-session-check demo
 ```
 
-Both commands support Markdown and JSON reports. The live check allows 60 seconds per turn by default, configurable with `--timeout`.
+This prints a scripted sample. It uses no model or API key. The first install downloads the package and its build dependencies. From a checkout, Python 3.11 or later can also install it with `python -m pip install .`.
 
-```text
-mcp-session-check demo [--format markdown|json]
-mcp-session-check check [--codex PATH] [--model MODEL] [--timeout SECONDS] [--format markdown|json]
+## Check your Codex CLI
+
+Use macOS or Linux with Codex CLI installed. Set `CODEX_API_KEY` in your environment, or use `OPENAI_API_KEY`.
+
+```bash
+uvx --from git+https://github.com/segadamyan/mcp-session-check@v0.1.0 mcp-session-check check
 ```
 
-The check confirms Codex loaded the isolated fixture configuration before passing the key to its OpenAI provider. It uses up to two model turns in an empty temporary working directory and resumes the saved session with a new nonce. Machine-level Codex policies still apply. The test scope is the installed Codex CLI and its disposable fixture.
+Use `--format json` for automation, `--codex PATH` to select an executable, `--model MODEL` to pin the model, or `--timeout SECONDS` to override the 60-second timeout per turn.
 
-The report records whether the fixture received `initialize`, `tools/list`, and a `tools/call` with that turn’s nonce. **Unobserved** means the fixture recorded no matching call. The report contains the Codex version and phase outcomes and is ready to copy into an issue.
+The check runs in an empty temporary workspace with an isolated Codex profile. It tests session startup and resume with the bundled `verify_fixture` tool. It uses up to two turns with OpenAI and applies machine-level Codex policy. The report covers this fixture, so any findings are specific to the tested CLI and session conditions.
 
-Each phase of a passing run shows an observed tool call and completed execution.
-
-| Phase | Configuration | Initialization | Tool discovery | Tool call | Execution |
-| --- | --- | --- | --- | --- | --- |
-| Fresh session | Configured | Initialized | Listed | Observed | Completed |
-| Resumed session | Configured | Initialized | Listed | Observed | Completed |
-
-| `check` exit code | Meaning |
+| Report field | Evidence |
 | --- | --- |
-| `0` | Both phases completed and the fixture observed the expected tool call in each. |
-| `1` | At least one phase was incomplete or its expected tool call was unobserved. |
-| `2` | A prerequisite is missing or the command arguments are invalid. |
-| `130` | The check was interrupted. |
+| Configuration | Codex recognized the enabled fixture in `mcp list`. |
+| Initialization | The fixture received `initialize`. |
+| Tool discovery | The fixture received `tools/list`. |
+| Tool call | The fixture recorded `tools/call` with the nonce issued for that turn. |
+| Execution | The CLI completed, failed, timed out, or the phase was skipped. |
 
-## Tests
+**Unobserved** means the fixture recorded no matching call. Check the other columns to see which stages were observed. Reports contain only the version and stage outcomes, and can be copied into an issue.
+
+`check` exits `0` when both turns complete with observed calls, `1` for an incomplete check, `2` for missing prerequisites or invalid arguments, and `130` on interruption.
+
+## Reproduce the results
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
-
-Run the optional integration test with the installed Codex CLI and a fake Responses server on loopback. It requires no API key or external model requests.
-
-```bash
 MCP_SESSION_CHECK_NATIVE=1 PYTHONPATH=src python3 -m unittest discover -s tests -p test_native_codex.py -v
 ```
+
+The first command runs the offline suite. The second runs the installed Codex CLI against a loopback Responses fixture. The sample reports were recorded with `codex-cli 0.180.0-alpha.5.1`.

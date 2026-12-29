@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Compare recorded MCP tool calls before and after resuming a Codex CLI session.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MCP Session Check">
+  <meta property="og:description" content="Did Codex call the tool after resume? Compare two recorded CLI runs.">
+  <meta property="og:url" content="https://segadamyan.github.io/mcp-session-check/">
+  <meta property="og:image" content="https://segadamyan.github.io/mcp-session-check/media/social-preview.png">
+  <meta property="og:image:alt" content="MCP Session Check compares observed tool calls in fresh and resumed Codex sessions.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://segadamyan.github.io/mcp-session-check/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='1' y='1' width='24' height='24' rx='6' fill='%23165b43'/%3E%3Cpath d='M7.5 10 10 12.5 14 8.5M11.5 16 14 18.5 18 14.5' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo.js" defer></script>
+  <title>MCP Session Check</title>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="wordmark" href="./" aria-label="MCP Session Check home">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="6" fill="currentColor"/>
+          <path d="M7.5 10 10 12.5 14 8.5M11.5 16 14 18.5 18 14.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>mcp-session-check</span>
+      </a>
+      <a class="external-link" href="https://github.com/segadamyan/mcp-session-check">
+        GitHub
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.25 11.75 11.5 4.5M5 4.5h6.5V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap" id="content" tabindex="-1">
+    <div class="intro">
+      <div>
+        <h1>MCP Session Check</h1>
+        <p class="lead">Did Codex call the tool after resume?</p>
+        <p class="intro-copy">A CLI that verifies tool invocations in fresh and resumed Codex sessions.</p>
+      </div>
+      <section class="command" aria-labelledby="command-title">
+        <div class="command-bar">
+          <h2 id="command-title">Run the offline demo</h2>
+          <button type="button" class="copy-button" data-copy hidden>Copy command</button>
+        </div>
+        <code id="demo-command">uvx --from git+https://github.com/segadamyan/mcp-session-check@v0.1.0 mcp-session-check demo</code>
+        <span class="sr-only" data-copy-status role="status"></span>
+      </section>
+    </div>
+
+    <section class="records" aria-labelledby="records-title">
+      <header class="records-header">
+        <h2 id="records-title">Recorded runs</h2>
+        <fieldset class="scenarios" data-scenarios hidden>
+          <legend class="sr-only">Choose a recorded run</legend>
+          <label>
+            <input class="sr-only" type="radio" name="scenario" value="verified" checked aria-controls="report">
+            <span>Both calls recorded</span>
+          </label>
+          <label>
+            <input class="sr-only" type="radio" name="scenario" value="unobserved" aria-controls="report">
+            <span>Resumed call unobserved</span>
+          </label>
+        </fieldset>
+      </header>
+
+      <div class="report" id="report" data-outcome="passed">
+        <div class="report-summary">
+          <svg class="report-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5"/>
+            <path class="pass-mark" d="m8.5 14 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="incomplete-mark" d="M14 8.5V15m0 4h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h3 data-verdict>Check passed</h3>
+            <p data-outcome-description>The fixture received the expected tool call in both sessions.</p>
+          </div>
+        </div>
+
+        <table class="evidence-table">
+          <caption class="sr-only">Tool evidence for each Codex session</caption>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">Fresh session</th>
+              <th scope="col">Resumed session</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tool-row">
+              <th scope="row">Tool call</th>
+              <td data-phase="fresh" data-field="observed" data-observed="true">Observed</td>
+              <td data-phase="resumed" data-field="observed" data-observed="true">Observed</td>
+            </tr>
+            <tr>
+              <th scope="row">Turn execution</th>
+              <td data-phase="fresh" data-field="execution">Completed</td>
+              <td data-phase="resumed" data-field="execution">Completed</td>
+            </tr>
+            <tr>
+              <th scope="row">Configuration</th>
+              <td data-phase="fresh" data-field="configured">Configured</td>
+              <td data-phase="resumed" data-field="configured">Configured</td>
+            </tr>
+            <tr>
+              <th scope="row">Initialization</th>
+              <td data-phase="fresh" data-field="initialized">Initialized</td>
+              <td data-phase="resumed" data-field="initialized">Initialized</td>
+            </tr>
+            <tr>
+              <th scope="row">Tool discovery</th>
+              <td data-phase="fresh" data-field="listed">Listed</td>
+              <td data-phase="resumed" data-field="listed">Listed</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="report-meta">
+          <code data-runtime>codex-cli 0.180.0-alpha.5.1</code>
+          <a data-raw-report href="./evidence/verified.json">View report JSON</a>
+        </div>
+      </div>
+
+      <p class="notice" data-report-error role="status" hidden></p>
+      <span class="sr-only" data-report-status role="status"></span>
+      <p class="provenance">These runs used the local Codex CLI and a synthetic model on loopback. The browser displays the saved reports. The fixture records a call only when it receives the nonce issued for that turn.</p>
+      <noscript>
+        <p class="provenance">View the raw records for
+          <a href="./evidence/verified.json">Both calls recorded</a>
+          and <a href="./evidence/unobserved.json">Resumed call unobserved</a>.
+        </p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <nav aria-label="Project resources">
+      <a href="https://github.com/segadamyan/mcp-session-check/blob/v0.1.0/src/mcp_session_check/runner.py">CLI runner</a>
+      <a href="https://github.com/segadamyan/mcp-session-check/blob/v0.1.0/tests/test_native_codex.py">Native integration test</a>
+      <a href="https://github.com/segadamyan/mcp-session-check/releases/tag/v0.1.0">Release v0.1.0</a>
+    </nav>
+  </footer>
+</body>
+</html>

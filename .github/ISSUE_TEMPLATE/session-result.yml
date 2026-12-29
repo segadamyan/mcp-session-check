@@ -1,0 +1,24 @@
+name: Share a session check result
+description: Report an unexpected outcome with the shareable CLI summary.
+body:
+  - type: textarea
+    id: report
+    attributes:
+      label: Session check report
+      description: Paste the Markdown output from mcp-session-check check. Share only the generated summary. Keep keys, tokens, and session transcripts private.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: macOS or Linux, including the version if known
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to see?
+      description: Describe the phase and result you were investigating.
+    validations:
+      required: true

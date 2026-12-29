@@ -23,6 +23,7 @@ classifiers = [
 mcp-session-check = "mcp_session_check.cli:main"
 
 [project.urls]
+Demo = "https://segadamyan.github.io/mcp-session-check/"
 Repository = "https://github.com/segadamyan/mcp-session-check"
 Issues = "https://github.com/segadamyan/mcp-session-check/issues"
 

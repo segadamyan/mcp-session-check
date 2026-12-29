@@ -1,6 +1,9 @@
 name: Tests
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -9,9 +12,8 @@ jobs:
   offline:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python: ['3.11', '3.14']
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
